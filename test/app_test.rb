@@ -184,6 +184,11 @@ class AppTest < Minitest::Test
     assert_equal '/?n=42&system=basingstoke&orientation=horizontal', last_response.headers['HX-Replace-Url']
   end
 
+  def test_every_number_has_a_distinct_glyph
+    assert_equal 10_000, (0..9999).map { |number| CistercianSVG.glyph_lines(number) }.uniq.size
+    assert_equal 100, (0..99).map { |number| BasingstokeSVG.glyph_lines(number) }.uniq.size
+  end
+
   def test_escapes_user_input
     injection = '1"><script>'
 

@@ -23,21 +23,23 @@
       </label>
     </div>
     <div class="toggle" role="radiogroup" aria-label="Orientation">
-      <label>
-        <input type="radio" name="orientation" value="vertical"
-          <%= @orientation == 'vertical' ? 'checked' : '' %>
-          hx-post="/numerals"
-          hx-trigger="change"
-          hx-on:change="setOrientation('vertical')">
-        <span><i class="icon-vertical" aria-hidden="true"></i>Vertical</span>
-      </label>
-      <label>
+      <label title="Horizontal">
         <input type="radio" name="orientation" value="horizontal"
+          aria-label="Horizontal"
           <%= @orientation == 'horizontal' ? 'checked' : '' %>
           hx-post="/numerals"
           hx-trigger="change"
           hx-on:change="setOrientation('horizontal')">
-        <span><i class="icon-horizontal" aria-hidden="true"></i>Horizontal</span>
+        <span aria-hidden="true"><i class="icon-horizontal"></i></span>
+      </label>
+      <label title="Vertical">
+        <input type="radio" name="orientation" value="vertical"
+          aria-label="Vertical"
+          <%= @orientation == 'vertical' ? 'checked' : '' %>
+          hx-post="/numerals"
+          hx-trigger="change"
+          hx-on:change="setOrientation('vertical')">
+        <span aria-hidden="true"><i class="icon-vertical"></i></span>
       </label>
     </div>
     <label class="secret-toggle" title="Secret mode: hide the numbers">
@@ -61,6 +63,7 @@
         class="<%= @hidden ? 'hidden-text' : '' %>"
         value="<%= h(@initial_input) %>"
         placeholder="<%= @system == 'basingstoke' ? '42, 78, 99' : '42, 789, 9999' %>"
+        aria-label="Numbers to convert"
         aria-describedby="input-hint"
         hx-post="/numerals"
         hx-trigger="input changed delay:100ms, search"
@@ -103,7 +106,8 @@
     const system = document.querySelector('[name="system"]:checked').value;
     const isBasingstoke = system === 'basingstoke';
     document.body.classList.toggle('system-basingstoke', isBasingstoke);
-    document.querySelector('h1').textContent = isBasingstoke ? 'Basingstoke Centesimals' : 'Cistercian Numerals';
+    document.title = isBasingstoke ? 'Basingstoke Centesimals' : 'Cistercian Numerals';
+    document.querySelector('h1').textContent = document.title;
     document.getElementById('number_input').placeholder = isBasingstoke ? '42, 78, 99' : '42, 789, 9999';
   }
 
@@ -123,6 +127,20 @@
       input.setAttribute('hx-trigger', 'input changed delay:400ms, search');
       htmx.process(input);
     }
+
+    // Keep the visible text aligned with the input when it scrolls
+    const syncScroll = () => {
+      document.getElementById('input_backdrop').scrollLeft = input.scrollLeft;
+    };
+    input.addEventListener('scroll', syncScroll);
+    document.body.addEventListener('htmx:oobAfterSwap', syncScroll);
+
+    // Show typed text immediately, until the server responds with styled chunks
+    input.addEventListener('input', () => {
+      const text = secretMode.checked ? input.value.replace(/\d/g, '•') : input.value;
+      document.getElementById('input_backdrop').textContent = text;
+      syncScroll();
+    });
 
     // Fade hint after typing
     input.addEventListener('input', updateHint);
