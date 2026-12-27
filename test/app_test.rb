@@ -146,6 +146,37 @@ class AppTest < Minitest::Test
     assert_equal '/?n=1+2+3', last_response.headers['HX-Replace-Url']
   end
 
+  def test_cistercian_defaults_to_horizontal
+    get '/?n=42'
+    assert_includes last_response.body, '<main id="numerals" class="rotated">'
+  end
+
+  def test_basingstoke_defaults_to_vertical
+    get '/?n=42&system=basingstoke'
+    assert_includes last_response.body, '<main id="numerals" class="">'
+  end
+
+  def test_orientation_parameter_overrides_default
+    get '/?n=42&orientation=vertical'
+    assert_includes last_response.body, '<main id="numerals" class="">'
+    get '/?n=42&system=basingstoke&orientation=horizontal'
+    assert_includes last_response.body, '<main id="numerals" class="rotated">'
+  end
+
+  def test_url_omits_default_orientation
+    post '/numerals', input: '42', orientation: 'horizontal'
+    assert_equal '/?n=42', last_response.headers['HX-Replace-Url']
+    post '/numerals', input: '42', system: 'basingstoke', orientation: 'vertical'
+    assert_equal '/?n=42&system=basingstoke', last_response.headers['HX-Replace-Url']
+  end
+
+  def test_url_includes_non_default_orientation
+    post '/numerals', input: '42', orientation: 'vertical'
+    assert_equal '/?n=42&orientation=vertical', last_response.headers['HX-Replace-Url']
+    post '/numerals', input: '42', system: 'basingstoke', orientation: 'horizontal'
+    assert_equal '/?n=42&system=basingstoke&orientation=horizontal', last_response.headers['HX-Replace-Url']
+  end
+
   def test_robots_txt
     get '/robots.txt'
     assert last_response.ok?

@@ -27,7 +27,7 @@ class App < Roda
     r.root do
       @initial_input = r.params.fetch('n', '')
       @system = r.params.fetch('system', 'cistercian')
-      @orientation = r.params.fetch('orientation', 'vertical')
+      @orientation = r.params.fetch('orientation') { default_orientation(@system) }
       @hidden = r.params['hidden'] == '1'
 
       if @initial_input.empty?
@@ -49,7 +49,7 @@ class App < Roda
       input = r.params.fetch('input', '')
       secret_mode = r.params['secret_mode'] == '1'
       system = r.params.fetch('system', 'cistercian')
-      orientation = r.params.fetch('orientation', 'vertical')
+      orientation = r.params.fetch('orientation') { default_orientation(system) }
 
       numbers = extract_numbers(input, system:)
 
@@ -67,11 +67,14 @@ class App < Roda
 
   private
 
+  # Monks mostly wrote Cistercian numerals on a horizontal stave. Basingstoke's stem is vertical.
+  def default_orientation(system) = system == 'basingstoke' ? 'vertical' : 'horizontal'
+
   def build_url(input:, system:, orientation:, hidden:)
     params = {
       n: (input unless input.empty?),
       system: ('basingstoke' if system == 'basingstoke'),
-      orientation: ('horizontal' if orientation == 'horizontal'),
+      orientation: (orientation unless orientation == default_orientation(system)),
       hidden: (1 if hidden)
     }.compact
     params.empty? ? '/' : "/?#{URI.encode_www_form(params)}"

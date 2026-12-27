@@ -6,16 +6,18 @@
       <input type="radio" name="system" value="cistercian"
         <%= @system == 'cistercian' ? 'checked' : '' %>
         hx-post="/numerals"
+        hx-params="not orientation"
         hx-trigger="change"
-        hx-on:change="updateSystem()">
+        hx-on:change="switchSystem('horizontal')">
       <span>Cistercian</span>
     </label>
     <label class="system-option">
       <input type="radio" name="system" value="basingstoke"
         <%= @system == 'basingstoke' ? 'checked' : '' %>
         hx-post="/numerals"
+        hx-params="not orientation"
         hx-trigger="change"
-        hx-on:change="updateSystem()">
+        hx-on:change="switchSystem('vertical')">
       <span>Basingstoke</span>
     </label>
   </div>
@@ -88,6 +90,13 @@
 
   function setOrientation(orientation) {
     document.getElementById('numerals').classList.toggle('rotated', orientation === 'horizontal');
+  }
+
+  // Reset to the system's default orientation, matching default_orientation on the server
+  function switchSystem(orientation) {
+    document.querySelector(`[name="orientation"][value="${orientation}"]`).checked = true;
+    setOrientation(orientation);
+    updateSystem();
   }
 
   function updateSystem() {
