@@ -30,6 +30,7 @@ class App < Roda
       @system = r.params.fetch('system', 'cistercian')
       @orientation = r.params.fetch('orientation') { default_orientation(@system) }
       @hidden = r.params['hidden'] == '1'
+      @title = @system == 'basingstoke' ? 'Basingstoke Centesimals' : 'Cistercian Numerals'
 
       if @initial_input.empty?
         @initial_numerals = ''
@@ -61,7 +62,7 @@ class App < Roda
 
       <<~HTML
         #{numerals}
-        <div id="input_backdrop" hx-swap-oob="true" aria-hidden="true">#{backdrop}</div>
+        <div id="input-backdrop" hx-swap-oob="true" aria-hidden="true">#{backdrop}</div>
       HTML
     end
   end
@@ -125,7 +126,7 @@ class App < Roda
       caption = secret_mode ? '' : "<figcaption>#{num}</figcaption>"
       <<~HTML
         <figure id="fig-#{index}">
-          <img src="/svg/#{h(system)}/#{num}.svg" alt="#{system_name} for #{num}">
+          <img src="/svg/#{h(system)}/#{num}.svg" alt="#{system_name} for #{num}" width="100" height="120">
           #{caption}
         </figure>
       HTML

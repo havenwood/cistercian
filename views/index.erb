@@ -1,187 +1,127 @@
-<h1><%= @system == 'basingstoke' ? 'Basingstoke Centesimals' : 'Cistercian Numerals' %></h1>
+<main>
+  <h1><%= @title %></h1>
 
-<form id="numeral-form" hx-target="#numerals" hx-swap="morph:innerHTML transition:true">
-  <div class="settings">
-    <div class="toggle" role="radiogroup" aria-label="Numeral system">
-      <label>
-        <input type="radio" name="system" value="cistercian"
-          <%= @system == 'cistercian' ? 'checked' : '' %>
-          hx-post="/numerals"
-          hx-params="not orientation"
-          hx-trigger="change"
-          hx-on:change="switchSystem('horizontal')">
-        <span>Cistercian</span>
-      </label>
-      <label>
-        <input type="radio" name="system" value="basingstoke"
-          <%= @system == 'basingstoke' ? 'checked' : '' %>
-          hx-post="/numerals"
-          hx-params="not orientation"
-          hx-trigger="change"
-          hx-on:change="switchSystem('vertical')">
-        <span>Basingstoke</span>
-      </label>
-    </div>
-    <div class="toggle" role="radiogroup" aria-label="Orientation">
-      <label title="Horizontal">
-        <input type="radio" name="orientation" value="horizontal"
-          aria-label="Horizontal"
-          <%= @orientation == 'horizontal' ? 'checked' : '' %>
-          hx-post="/numerals"
-          hx-trigger="change"
-          hx-on:change="setOrientation('horizontal')">
-        <span aria-hidden="true"><i class="icon-horizontal"></i></span>
-      </label>
-      <label title="Vertical">
-        <input type="radio" name="orientation" value="vertical"
-          aria-label="Vertical"
-          <%= @orientation == 'vertical' ? 'checked' : '' %>
-          hx-post="/numerals"
-          hx-trigger="change"
-          hx-on:change="setOrientation('vertical')">
-        <span aria-hidden="true"><i class="icon-vertical"></i></span>
+  <form
+    autocomplete="off"
+    hx-post="/numerals"
+    hx-target="#numerals"
+    hx-swap="morph:innerHTML transition:true"
+    hx-sync="this:replace"
+    hx-trigger="submit, change from:.settings, input from:#number-input delay:100ms"
+  >
+    <div class="settings">
+      <fieldset>
+        <legend>Numeral system</legend>
+        <label>
+          <input type="radio" name="system" value="cistercian" data-title="Cistercian Numerals" data-placeholder="42, 789, 9999" data-orientation="horizontal" <%= 'checked' if @system == 'cistercian' %>>
+          <span>Cistercian</span>
+        </label>
+        <label>
+          <input type="radio" name="system" value="basingstoke" data-title="Basingstoke Centesimals" data-placeholder="42, 78, 99" data-orientation="vertical" <%= 'checked' if @system == 'basingstoke' %>>
+          <span>Basingstoke</span>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Orientation</legend>
+        <label title="Horizontal">
+          <input type="radio" name="orientation" value="horizontal" aria-label="Horizontal" <%= 'checked' if @orientation == 'horizontal' %>>
+          <span class="icon"></span>
+        </label>
+        <label title="Vertical">
+          <input type="radio" name="orientation" value="vertical" aria-label="Vertical" <%= 'checked' if @orientation == 'vertical' %>>
+          <span class="icon vertical"></span>
+        </label>
+      </fieldset>
+      <label class="secret" title="Secret mode: hide the numbers">
+        <input type="checkbox" name="secret_mode" value="1" aria-label="Secret mode: hide the numbers" <%= 'checked' if @hidden %>>
+        <span aria-hidden="true"></span>
       </label>
     </div>
-    <label class="secret-toggle" title="Secret mode: hide the numbers">
-      <input type="checkbox" name="secret_mode" value="1"
-        aria-label="Secret mode: hide the numbers"
-        <%= @hidden ? 'checked' : '' %>
-        hx-post="/numerals"
-        hx-trigger="change"
-        hx-on:change="toggleSecretMode()">
-      <span aria-hidden="true"></span>
-    </label>
-  </div>
 
-  <search>
-    <div class="input-wrapper">
-      <div id="input_backdrop" aria-hidden="true"><%= @initial_backdrop %></div>
-      <input
-        type="search"
-        name="input"
-        id="number_input"
-        class="<%= @hidden ? 'hidden-text' : '' %>"
-        value="<%= h(@initial_input) %>"
-        placeholder="<%= @system == 'basingstoke' ? '42, 78, 99' : '42, 789, 9999' %>"
-        aria-label="Numbers to convert"
-        aria-describedby="input-hint"
-        hx-post="/numerals"
-        hx-trigger="input changed delay:100ms, search"
-        hx-sync="this:replace"
-        hx-on:search="updateHint()"
-        autocomplete="one-time-code"
-        autocorrect="off"
-        autocapitalize="off"
-        data-form-type="other"
-        data-lpignore="true"
-        spellcheck="false"
-        autofocus
-      >
-    </div>
-    <small id="input-hint" class="<%= @initial_input.empty? ? '' : 'faded' %>">
-      <span class="hint-cistercian">Up to four digits per numeral</span>
-      <span class="hint-basingstoke">Up to two digits per numeral</span>
-    </small>
-  </search>
-</form>
-<script>
-  function toggleSecretMode() {
-    const input = document.getElementById('number_input');
-    const secret = document.querySelector('[name="secret_mode"]').checked;
-    input.classList.toggle('hidden-text', secret);
+    <search>
+      <div class="field">
+        <div id="input-backdrop" aria-hidden="true"><%= @initial_backdrop %></div>
+        <input
+          type="search"
+          name="input"
+          id="number-input"
+          value="<%= h(@initial_input) %>"
+          placeholder="<%= @system == 'basingstoke' ? '42, 78, 99' : '42, 789, 9999' %>"
+          aria-label="Numbers to convert"
+          aria-describedby="input-hint"
+          autocomplete="one-time-code"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          data-form-type="other"
+          data-lpignore="true"
+          autofocus
+        >
+      </div>
+      <small id="input-hint">
+        <span class="hint-cistercian">Up to four digits per numeral</span>
+        <span class="hint-basingstoke">Up to two digits per numeral</span>
+      </small>
+    </search>
+  </form>
+
+  <section id="numerals" aria-label="Numerals"><%= @initial_numerals %></section>
+</main>
+
+<script type="module">
+  const form = document.querySelector('form');
+  const heading = document.querySelector('h1');
+  const numerals = document.querySelector('#numerals');
+  const { input, orientation, secret_mode: secretMode } = form.elements;
+
+  // Look the backdrop up each time because htmx replaces it
+  const findBackdrop = () => document.querySelector('#input-backdrop');
+
+  const syncScroll = () => {
+    findBackdrop().scrollLeft = input.scrollLeft;
+  };
+
+  // Show typed text at once, until the server responds with styled digits
+  const showTypedText = () => {
+    findBackdrop().textContent = secretMode.checked ? input.value.replaceAll(/\d/g, '•') : input.value;
+    syncScroll();
+  };
+
+  const switchSystem = ({ title, placeholder, orientation: defaultOrientation }) => {
+    document.title = title;
+    heading.textContent = title;
+    input.placeholder = placeholder;
+    orientation.value = defaultOrientation;
+  };
+
+  const highlightDigits = ({ target }) => {
+    const index = target.closest('figure')?.id.replace('fig-', '');
+    if (index === undefined) return;
+
+    findBackdrop().querySelector(`[data-chunk="${index}"]`)?.animate(
+      { textShadow: ['0 0 8px var(--parchment), 0 0 16px var(--accent)', 'none'] },
+      { duration: 2000, easing: 'ease-out' },
+    );
+  };
+
+  // Wait longer between requests on touch devices to reduce iOS Safari scroll jank.
+  // Modules run before htmx reads the attribute.
+  if (matchMedia('(pointer: coarse)').matches) {
+    form.setAttribute('hx-trigger', form.getAttribute('hx-trigger').replace('100ms', '400ms'));
   }
 
-  function setOrientation(orientation) {
-    document.getElementById('numerals').classList.toggle('rotated', orientation === 'horizontal');
-  }
+  input.addEventListener('input', showTypedText);
+  input.addEventListener('scroll', syncScroll);
+  document.body.addEventListener('htmx:oobAfterSwap', syncScroll);
+  numerals.addEventListener('click', highlightDigits);
 
-  // Reset to the system's default orientation, matching default_orientation on the server
-  function switchSystem(orientation) {
-    document.querySelector(`[name="orientation"][value="${orientation}"]`).checked = true;
-    setOrientation(orientation);
-    updateSystem();
-  }
+  // Capture so the default orientation is set before htmx collects the form's values
+  form.addEventListener('change', ({ target }) => {
+    if (target.name === 'system') switchSystem(target.dataset);
+  }, { capture: true });
 
-  function updateSystem() {
-    const system = document.querySelector('[name="system"]:checked').value;
-    const isBasingstoke = system === 'basingstoke';
-    document.body.classList.toggle('system-basingstoke', isBasingstoke);
-    document.title = isBasingstoke ? 'Basingstoke Centesimals' : 'Cistercian Numerals';
-    document.querySelector('h1').textContent = document.title;
-    document.getElementById('number_input').placeholder = isBasingstoke ? '42, 78, 99' : '42, 789, 9999';
-  }
+  // Keep focus in the input when toggling secret mode with a pointer
+  secretMode.parentElement.addEventListener('mousedown', (event) => event.preventDefault());
 
-  function updateHint() {
-    const input = document.getElementById('number_input');
-    const hint = document.getElementById('input-hint');
-    hint.classList.toggle('faded', input.value.length > 0);
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    updateSystem();
-    const input = document.getElementById('number_input');
-    const secretMode = document.querySelector('[name="secret_mode"]');
-
-    // Reduce iOS Safari scroll jank on touch devices
-    if (window.matchMedia('(pointer: coarse)').matches) {
-      input.setAttribute('hx-trigger', 'input changed delay:400ms, search');
-      htmx.process(input);
-    }
-
-    // Keep the visible text aligned with the input when it scrolls
-    const syncScroll = () => {
-      document.getElementById('input_backdrop').scrollLeft = input.scrollLeft;
-    };
-    input.addEventListener('scroll', syncScroll);
-    document.body.addEventListener('htmx:oobAfterSwap', syncScroll);
-
-    // Show typed text immediately, until the server responds with styled chunks
-    input.addEventListener('input', () => {
-      const text = secretMode.checked ? input.value.replace(/\d/g, '•') : input.value;
-      document.getElementById('input_backdrop').textContent = text;
-      syncScroll();
-    });
-
-    // Fade hint after typing
-    input.addEventListener('input', updateHint);
-    updateHint();
-
-    // Move cursor to end of initial value (once)
-    if (input.value) {
-      const moveCursorToEnd = () => {
-        setTimeout(() => {
-          input.setSelectionRange(input.value.length, input.value.length);
-        }, 0);
-        input.removeEventListener('focus', moveCursorToEnd);
-      };
-      if (document.activeElement === input) {
-        moveCursorToEnd();
-      } else {
-        input.addEventListener('focus', moveCursorToEnd);
-      }
-    }
-
-    // Prevent toggle from stealing focus
-    secretMode.parentElement.addEventListener('mousedown', (event) => {
-      event.preventDefault();
-    });
-
-    // Glow corresponding digits when clicking a numeral
-    document.getElementById('numerals').addEventListener('click', (event) => {
-      const figure = event.target.closest('figure');
-      if (figure) {
-        const index = figure.id.replace('fig-', '');
-        const span = document.querySelector(`#input_backdrop [data-chunk="${index}"]`);
-        if (span) {
-          span.classList.remove('glow');
-          // Force reflow to restart animation
-          void span.offsetWidth;
-          span.classList.add('glow');
-          span.onanimationend = () => span.classList.remove('glow');
-        }
-      }
-    });
-  });
+  input.setSelectionRange(input.value.length, input.value.length);
 </script>
-
-<main id="numerals" class="<%= @orientation == 'horizontal' ? 'rotated' : '' %>"><%= @initial_numerals %></main>

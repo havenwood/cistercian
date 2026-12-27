@@ -1,280 +1,324 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Convert numbers to 13th century Cistercian numerals. A single glyph represents any number from 1 to 9,999.">
+  <meta name="theme-color" content="#1a1a2e">
   <link rel="icon" href="data:,">
-  <title>Cistercian Numerals</title>
-  <script defer src="https://unpkg.com/htmx.org@2.0.8"></script>
-  <script defer src="https://unpkg.com/idiomorph@0.7.4/dist/idiomorph-ext.min.js"></script>
+  <title><%= @title %></title>
+  <script defer src="https://unpkg.com/htmx.org@2.0.8/dist/htmx.min.js" integrity="sha384-/TgkGk7p307TH7EXJDuUlgG3Ce1UVolAOFopFekQkkXihi5u/6OCvVKyz1W+idaz" crossorigin="anonymous"></script>
+  <script defer src="https://unpkg.com/idiomorph@0.7.4/dist/idiomorph-ext.min.js" integrity="sha384-SsScJKzATF/w6suEEdLbgYGsYFLzeKfOA6PY+/C5ZPxOSuA+ARquqtz/BZz9JWU8" crossorigin="anonymous"></script>
   <style>
     :root {
-      --bg: #1a1a2e;
-      --bg-input: #2a2a4e;
-      --border: #4a4a6a;
-      --control: #3c3c58;
-      --control-checked: #666696;
-      --accent: #7a7aaa;
-      --accent-muted: rgba(122, 122, 170, 0.5);
-      --accent-glow: rgba(122, 122, 170, 0.3);
-      --parchment: #f5f0e6;
-      --parchment-glow: rgba(245, 240, 230, 0.25);
-      --accent-alt: rgba(255, 180, 200, 0.4);
-      --text: #eee;
-      --text-muted: #aaa;
+      color-scheme: dark;
+
+      --page: oklch(22.8% 0.038 283deg);
+      --field: oklch(30.4% 0.064 282deg);
+      --border: oklch(42.3% 0.053 284deg);
+      --control: oklch(36.9% 0.048 284deg);
+      --control-checked: oklch(53% 0.075 284deg);
+      --accent: oklch(59.8% 0.073 284deg);
+      --rose: oklch(84.6% 0.09 2deg);
+      --parchment: oklch(95.6% 0.014 85deg);
+      --text: oklch(94.9% 0 0deg);
+      --text-muted: oklch(73.8% 0 0deg);
+      --radius: 0.5rem;
+      --field-padding: clamp(0.75rem, 2vw, 1rem);
     }
-    * { box-sizing: border-box; }
+
+    *,
+    ::before,
+    ::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: none;
+      text-size-adjust: none;
+    }
+
     body {
-      font-family: system-ui, sans-serif;
-      max-width: 900px;
-      margin: 0 auto;
+      min-block-size: 100dvb;
+      max-inline-size: 900px;
+      margin-inline: auto;
+      margin-block: 0;
       padding: clamp(1rem, 4vw, 2rem);
-      background: var(--bg);
+      background: var(--page);
       color: var(--text);
-      min-height: 100vh;
+      font-family: system-ui, sans-serif;
     }
+
+    ::selection {
+      background: oklch(from var(--accent) l c h / 50%);
+    }
+
     h1 {
-      text-align: center;
-      font-size: clamp(1.25rem, 4vw, 2rem);
+      margin-block: 0.5em 0.75em;
       color: var(--parchment);
-      text-shadow: 0 0 12px var(--parchment-glow);
+      font-family: 'Iowan Old Style', Palatino, 'Palatino Linotype', 'URW Palladio L', serif;
+      font-size: clamp(1.6rem, 5vw, 2.5rem);
+      font-weight: 500;
+      line-height: 1.15;
+      text-align: center;
+      text-wrap: balance;
     }
-    .input-wrapper {
-      position: relative;
-      width: 100%;
-    }
-    .input-wrapper input {
-      width: 100%;
-      padding: clamp(0.75rem, 2vw, 1rem);
-      font-family: ui-monospace, monospace;
-      font-size: max(16px, clamp(1.1rem, 2.5vw, 1.35rem));
-      line-height: 1.4;
-      border: 2px solid var(--border);
-      border-radius: 8px;
-      background: transparent;
-      color: transparent;
-      caret-color: var(--text);
-      white-space: pre;
-      overflow: hidden;
-      position: relative;
-      z-index: 1;
-      -webkit-appearance: none;
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-      touch-action: manipulation;
-    }
-    .input-wrapper input::placeholder {
-      color: var(--text-muted);
-    }
-    .input-wrapper input.hidden-text {
-      -webkit-text-security: disc;
-      text-security: disc;
-    }
-    .input-wrapper input:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 8px var(--accent-glow);
-    }
-    .input-wrapper input[type="search"]::-webkit-search-decoration,
-    .input-wrapper input[type="search"]::-webkit-search-cancel-button,
-    .input-wrapper input[type="search"]::-webkit-search-results-button,
-    .input-wrapper input[type="search"]::-webkit-search-results-decoration {
-      -webkit-appearance: none;
-      display: none;
-    }
-    #input_backdrop span.glow {
-      animation: text-glow 2s ease-out;
-    }
-    @keyframes text-glow {
-      from {
-        text-shadow: 0 0 8px var(--parchment), 0 0 16px var(--accent);
-        filter: drop-shadow(0 0 4px var(--accent));
-      }
-      to {
-        text-shadow: none;
-        filter: none;
-      }
-    }
-    #input_backdrop {
-      position: absolute;
-      inset: 0;
-      padding: clamp(0.75rem, 2vw, 1rem);
-      font-family: ui-monospace, monospace;
-      font-size: max(16px, clamp(1.1rem, 2.5vw, 1.35rem));
-      line-height: 1.4;
-      border: 2px solid transparent;
-      background: var(--bg-input);
-      border-radius: 8px;
-      pointer-events: none;
-      white-space: pre;
-      overflow: hidden;
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-      contain: strict;
-    }
-    #input_backdrop .num-a {
-      color: var(--text);
-      text-decoration-line: underline;
-      text-decoration-style: dotted;
-      text-decoration-color: var(--accent-muted);
-      text-decoration-thickness: 2px;
-      text-underline-offset: 4px;
-      -webkit-text-decoration-line: underline;
-      -webkit-text-decoration-style: dotted;
-      -webkit-text-decoration-color: var(--accent-muted);
-    }
-    #input_backdrop .num-b {
-      color: var(--text);
-      text-decoration-line: underline;
-      text-decoration-style: dotted;
-      text-decoration-color: var(--accent-alt);
-      text-decoration-thickness: 2px;
-      text-underline-offset: 4px;
-      -webkit-text-decoration-line: underline;
-      -webkit-text-decoration-style: dotted;
-      -webkit-text-decoration-color: var(--accent-alt);
-    }
-    #input_backdrop .sep {
-      color: var(--text-muted);
-    }
-    #input-hint {
-      display: block;
-      margin-top: 0.5rem;
-      padding-left: calc(clamp(0.75rem, 2vw, 1rem) + 2px);
-      color: var(--text-muted);
-      transition: opacity 2s ease-out;
-    }
-    #input-hint.faded {
-      opacity: 0;
-    }
-    .hint-basingstoke {
-      display: none;
-    }
-    body.system-basingstoke .hint-cistercian {
-      display: none;
-    }
-    body.system-basingstoke .hint-basingstoke {
-      display: inline;
-    }
+
     .settings {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       gap: 0.5rem;
-      margin-bottom: 0.75rem;
+      margin-block-end: 0.75rem;
+
+      fieldset {
+        display: flex;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: var(--radius);
+        background: var(--control);
+      }
+
+      /* Visually hidden, but read by screen readers */
+      legend {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      label {
+        position: relative;
+        display: grid;
+        min-inline-size: 44px;
+        block-size: 44px;
+        padding: 3px;
+        cursor: pointer;
+      }
+
+      input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        opacity: 0;
+        cursor: inherit;
+      }
+
+      span {
+        display: grid;
+        place-items: center;
+        padding-inline: 0.7rem;
+        border-radius: calc(var(--radius) - 3px);
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        transition: background-color 0.2s, color 0.2s;
+      }
+
+      label:hover span,
+      :checked + span {
+        color: var(--text);
+      }
+
+      :checked + span {
+        background: var(--control-checked);
+      }
+
+      :focus-visible + span {
+        outline: 2px solid var(--parchment);
+        outline-offset: 2px;
+      }
+
+      .icon {
+        padding: 0;
+
+        &::before {
+          inline-size: 16px;
+          block-size: 10px;
+          border: 2px solid;
+          border-radius: 2px;
+          content: '';
+        }
+
+        &.vertical::before {
+          rotate: 90deg;
+        }
+      }
+
+      .secret {
+        margin-inline-start: auto;
+        border-radius: var(--radius);
+        background: var(--control);
+
+        span {
+          padding: 0;
+          font-size: 1.25rem;
+
+          &::before {
+            content: '🐵';
+          }
+        }
+
+        :checked + span::before {
+          content: '🙈';
+        }
+      }
     }
-    .toggle {
-      display: flex;
+
+    /* The input's own text is transparent. The backdrop behind it shows the styled digits. */
+    .field {
+      display: grid;
+
+      > * {
+        grid-area: 1 / 1;
+        min-inline-size: 0;
+        padding: var(--field-padding);
+        border: 2px solid transparent;
+        border-radius: var(--radius);
+        font: max(16px, clamp(1.1rem, 2.5vw, 1.35rem)) / 1.4 ui-monospace, monospace;
+        white-space: pre;
+      }
     }
-    .secret-toggle {
-      margin-left: auto;
+
+    #input-backdrop {
+      overflow: hidden;
+      contain: strict;
+      background: var(--field);
+
+      span {
+        text-decoration-line: underline;
+        text-decoration-style: dotted;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+      }
+
+      .num-a {
+        text-decoration-color: oklch(from var(--accent) l c h / 50%);
+      }
+
+      .num-b {
+        text-decoration-color: oklch(from var(--rose) l c h / 40%);
+      }
+
+      .sep {
+        color: var(--text-muted);
+        text-decoration-line: none;
+      }
     }
-    .settings label {
-      position: relative;
-      cursor: pointer;
+
+    #number-input {
+      z-index: 1;
+      inline-size: 100%;
+      margin: 0;
+      border-color: var(--border);
+      appearance: none;
+      background: none;
+      color: transparent;
+      caret-color: var(--text);
+      touch-action: manipulation;
+
+      &::placeholder {
+        color: var(--text-muted);
+        opacity: 1;
+      }
+
+      &:focus {
+        border-color: var(--accent);
+        outline: none;
+        box-shadow: 0 0 8px oklch(from var(--accent) l c h / 30%);
+      }
+
+      &::-webkit-search-decoration,
+      &::-webkit-search-cancel-button {
+        display: none;
+      }
     }
-    .settings input {
-      position: absolute;
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    .settings label > span {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 44px;
-      height: 44px;
-      padding: 0 0.75rem;
-      background: var(--control);
+
+    #input-hint {
+      display: block;
+      margin-block-start: 0.5rem;
+      padding-inline-start: calc(var(--field-padding) + 2px);
       color: var(--text-muted);
-      border-radius: 8px;
-      transition: background 0.2s, color 0.2s;
-      font-size: 0.9rem;
+      transition: opacity 0.4s ease-out;
     }
-    .toggle label:first-child > span {
-      border-radius: 8px 0 0 8px;
+
+    .field:has(input:not(:placeholder-shown)) + #input-hint {
+      opacity: 0;
     }
-    .toggle label:last-child > span {
-      border-radius: 0 8px 8px 0;
+
+    form {
+      &:has([value='basingstoke']:checked) .hint-cistercian,
+      &:has([value='cistercian']:checked) .hint-basingstoke {
+        display: none;
+      }
+
+      &:has([name='secret_mode']:checked) #number-input {
+        -webkit-text-security: disc;
+      }
+
+      /* Glyphs are 5:6, so scale by 5/6 to fit the column and trim the leftover height */
+      &:has([value='horizontal']:checked) + #numerals img {
+        margin-block: calc(-55% / 3);
+        rotate: -90deg;
+        scale: calc(5 / 6);
+      }
     }
-    .settings input:checked + span {
-      background: var(--control-checked);
-      color: var(--text);
-    }
-    .settings input:focus-visible + span {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .settings .secret-toggle > span {
-      padding: 0;
-      font-size: 20px;
-    }
-    .secret-toggle span::before {
-      content: '\1F435';
-    }
-    .secret-toggle input:checked + span::before {
-      content: '\1F648';
-    }
-    .icon-vertical, .icon-horizontal {
-      width: 10px;
-      height: 16px;
-      border: 2px solid currentColor;
-      border-radius: 2px;
-    }
-    .icon-horizontal {
-      width: 16px;
-      height: 10px;
-    }
+
     #numerals {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
       gap: clamp(1rem, 3vw, 1.5rem);
-      margin-top: clamp(1.5rem, 4vw, 2rem);
-      view-transition-name: numerals-grid;
+      margin-block-start: clamp(1.5rem, 4vw, 2rem);
+      view-transition-name: numerals;
+
+      &:has(figure:only-child) {
+        grid-template-columns: min(65%, 260px);
+        justify-content: center;
+      }
     }
-    #numerals:has(figure:only-child) {
-      grid-template-columns: min(calc(50% - 0.5rem), 200px);
-      justify-content: center;
-    }
-    ::view-transition-old(numerals-grid),
-    ::view-transition-new(numerals-grid) {
-      animation-duration: 300ms;
-      animation-timing-function: ease-out;
-    }
-    @keyframes focus-in {
-      from { opacity: 0; transform: translateX(25px) scale(0.9); }
-      to { opacity: 1; transform: translateX(0) scale(1); }
-    }
+
     figure {
       margin: 0;
       text-align: center;
-      animation: focus-in 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-    }
-    figure img {
-      display: block;
-      width: 100%;
-      border-radius: 8px;
-      transition: transform 0.7s ease-in-out, margin 0.7s ease-in-out;
-    }
-    /* Glyphs are 5:6, so scale by 5/6 to fit the column and trim the leftover height */
-    .rotated figure img {
-      transform: rotate(-90deg) scale(0.8333);
-      margin-block: -18.33%;
-    }
-    figcaption {
-      margin-top: 0.5rem;
-      font-size: clamp(1rem, 2vw, 1.2rem);
-      color: var(--text-muted);
-    }
-    @media (max-width: 380px) {
-      .settings label > span {
-        padding: 0 0.5rem;
+      transition: opacity 0.4s, translate 0.4s, scale 0.4s;
+      transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+
+      @starting-style {
+        opacity: 0;
+        translate: 25px;
+        scale: 0.9;
       }
     }
+
+    img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      border-radius: var(--radius);
+      transition: rotate 0.6s ease-in-out, scale 0.6s ease-in-out, margin 0.6s ease-in-out;
+    }
+
+    figcaption {
+      margin-block-start: 0.5rem;
+      color: var(--text-muted);
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (width <= 380px) {
+      .settings span {
+        padding-inline: 0.25rem;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      *, ::before, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+      *,
+      ::before,
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
         animation: none !important;
         transition: none !important;
       }

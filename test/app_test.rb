@@ -103,6 +103,13 @@ class AppTest < Minitest::Test
     assert_includes last_response.body, 'id="fig-2"'
   end
 
+  def test_title_matches_system
+    get '/'
+    assert_includes last_response.body, '<title>Cistercian Numerals</title>'
+    get '/?system=basingstoke'
+    assert_includes last_response.body, '<title>Basingstoke Centesimals</title>'
+  end
+
   def test_root_returns_html
     get '/'
     assert last_response.ok?
@@ -120,13 +127,6 @@ class AppTest < Minitest::Test
     assert last_response.ok?
     assert_includes last_response.body, '<figcaption>42</figcaption>'
     assert_includes last_response.body, '<img src="/svg/cistercian/42.svg"'
-  end
-
-  def test_hint_starts_faded_only_when_input_is_prefilled
-    get '/?n=42'
-    assert_includes last_response.body, '<small id="input-hint" class="faded">'
-    get '/'
-    assert_includes last_response.body, '<small id="input-hint" class="">'
   end
 
   def test_url_parameter_handles_encoded_characters
@@ -155,19 +155,19 @@ class AppTest < Minitest::Test
 
   def test_cistercian_defaults_to_horizontal
     get '/?n=42'
-    assert_includes last_response.body, '<main id="numerals" class="rotated">'
+    assert_includes last_response.body, 'value="horizontal" aria-label="Horizontal" checked'
   end
 
   def test_basingstoke_defaults_to_vertical
     get '/?n=42&system=basingstoke'
-    assert_includes last_response.body, '<main id="numerals" class="">'
+    assert_includes last_response.body, 'value="vertical" aria-label="Vertical" checked'
   end
 
   def test_orientation_parameter_overrides_default
     get '/?n=42&orientation=vertical'
-    assert_includes last_response.body, '<main id="numerals" class="">'
+    assert_includes last_response.body, 'value="vertical" aria-label="Vertical" checked'
     get '/?n=42&system=basingstoke&orientation=horizontal'
-    assert_includes last_response.body, '<main id="numerals" class="rotated">'
+    assert_includes last_response.body, 'value="horizontal" aria-label="Horizontal" checked'
   end
 
   def test_url_omits_default_orientation
