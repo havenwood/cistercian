@@ -122,6 +122,13 @@ class AppTest < Minitest::Test
     assert_includes last_response.body, '<img src="/svg/cistercian/42.svg"'
   end
 
+  def test_hint_starts_faded_only_when_input_is_prefilled
+    get '/?n=42'
+    assert_includes last_response.body, '<small id="input-hint" class="faded">'
+    get '/'
+    assert_includes last_response.body, '<small id="input-hint" class="">'
+  end
+
   def test_url_parameter_handles_encoded_characters
     get '/?n=1%202%203'
     assert last_response.ok?

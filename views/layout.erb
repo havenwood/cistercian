@@ -13,6 +13,8 @@
       --bg: #1a1a2e;
       --bg-input: #2a2a4e;
       --border: #4a4a6a;
+      --control: #3c3c58;
+      --control-checked: #666696;
       --accent: #7a7aaa;
       --accent-muted: rgba(122, 122, 170, 0.5);
       --accent-glow: rgba(122, 122, 170, 0.3);
@@ -176,7 +178,7 @@
     .system-option span {
       display: block;
       padding: 0.5rem 1rem;
-      background: var(--border);
+      background: var(--control);
       color: var(--text-muted);
       transition: background 0.2s, color 0.2s;
       font-size: clamp(0.9rem, 2vw, 1rem);
@@ -188,7 +190,7 @@
       border-radius: 0 8px 8px 0;
     }
     .system-option input:checked + span {
-      background: var(--accent);
+      background: var(--control-checked);
       color: var(--text);
     }
     .system-option input:focus-visible + span {
@@ -216,7 +218,7 @@
       justify-content: center;
       width: 34px;
       height: 34px;
-      background: var(--border);
+      background: var(--control);
       color: var(--text-muted);
       border-radius: 8px;
       transition: background 0.2s;
@@ -226,7 +228,7 @@
       content: '\1F435';
     }
     .secret-toggle input:checked + span {
-      background: var(--accent);
+      background: var(--control-checked);
     }
     .secret-toggle input:checked + span::before {
       content: '\1F648';
@@ -260,7 +262,7 @@
       justify-content: center;
       width: 34px;
       height: 34px;
-      background: var(--border);
+      background: var(--control);
       color: var(--text-muted);
       transition: background 0.2s, color 0.2s;
       font-size: 18px;
@@ -272,7 +274,7 @@
       border-radius: 0 8px 8px 0;
     }
     .orientation-toggle input:checked + span {
-      background: var(--accent);
+      background: var(--control-checked);
       color: var(--text);
     }
     .orientation-toggle input:focus-visible + span {

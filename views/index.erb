@@ -46,7 +46,7 @@
         autofocus
       >
     </div>
-    <small id="input-hint">
+    <small id="input-hint" class="<%= @initial_input.empty? ? '' : 'faded' %>">
       <span class="hint-cistercian">Up to four digits per numeral</span>
       <span class="hint-basingstoke">Up to two digits per numeral</span>
     </small>
