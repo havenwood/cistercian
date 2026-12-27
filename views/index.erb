@@ -13,11 +13,11 @@
       <fieldset>
         <legend>Numeral system</legend>
         <label>
-          <input type="radio" name="system" value="cistercian" data-title="Cistercian Numerals" data-placeholder="42, 789, 9999" data-orientation="horizontal" <%= 'checked' if @system == 'cistercian' %>>
+          <input type="radio" name="system" value="cistercian" data-title="Cistercian Numerals" data-placeholder="<%= examples('cistercian').join(', ') %>" data-orientation="horizontal" <%= 'checked' if @system == 'cistercian' %>>
           <span>Cistercian</span>
         </label>
         <label>
-          <input type="radio" name="system" value="basingstoke" data-title="Basingstoke Centesimals" data-placeholder="42, 78, 99" data-orientation="vertical" <%= 'checked' if @system == 'basingstoke' %>>
+          <input type="radio" name="system" value="basingstoke" data-title="Basingstoke Centesimals" data-placeholder="<%= examples('basingstoke').join(', ') %>" data-orientation="vertical" <%= 'checked' if @system == 'basingstoke' %>>
           <span>Basingstoke</span>
         </label>
       </fieldset>
@@ -46,7 +46,7 @@
           name="input"
           id="number-input"
           value="<%= h(@initial_input) %>"
-          placeholder="<%= @system == 'basingstoke' ? '42, 78, 99' : '42, 789, 9999' %>"
+          placeholder="<%= examples(@system).join(', ') %>"
           aria-label="Numbers to convert"
           aria-describedby="input-hint"
           autocomplete="one-time-code"
