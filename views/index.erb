@@ -30,7 +30,7 @@
         name="input"
         id="number_input"
         class="<%= @hidden ? 'hidden-text' : '' %>"
-        value="<%= @initial_input %>"
+        value="<%= h(@initial_input) %>"
         placeholder="<%= @system == 'basingstoke' ? '42, 78, 99' : '42, 789, 9999' %>"
         aria-describedby="input-hint"
         hx-post="/numerals"

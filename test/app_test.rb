@@ -184,6 +184,17 @@ class AppTest < Minitest::Test
     assert_equal '/?n=42&system=basingstoke&orientation=horizontal', last_response.headers['HX-Replace-Url']
   end
 
+  def test_escapes_user_input
+    injection = '1"><script>'
+
+    get '/', n: injection, system: injection
+    refute_includes last_response.body, injection
+    assert_includes last_response.body, 'value="1&quot;&gt;&lt;script&gt;"'
+
+    post '/numerals', input: injection, system: injection
+    refute_includes last_response.body, '<script>'
+  end
+
   def test_robots_txt
     get '/robots.txt'
     assert last_response.ok?

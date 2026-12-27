@@ -8,6 +8,7 @@ class App < Roda
   plugin :direct_call
   plugin :render
   plugin :class_matchers
+  plugin :h
 
   SYSTEMS = {
     'cistercian' => {range: 0..9999, renderer: CistercianSVG},
@@ -124,7 +125,7 @@ class App < Roda
       caption = secret_mode ? '' : "<figcaption>#{num}</figcaption>"
       <<~HTML
         <figure id="fig-#{index}">
-          <img src="/svg/#{system}/#{num}.svg" alt="#{system_name} for #{num}">
+          <img src="/svg/#{h(system)}/#{num}.svg" alt="#{system_name} for #{num}">
           #{caption}
         </figure>
       HTML
@@ -146,7 +147,7 @@ class App < Roda
         end.join
       else
         sep = ::Regexp.last_match(2)
-        %(<span class="sep">#{sep}</span>)
+        %(<span class="sep">#{h(sep)}</span>)
       end
     end
   end
