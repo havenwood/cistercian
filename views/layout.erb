@@ -157,140 +157,76 @@
     body.system-basingstoke .hint-basingstoke {
       display: inline;
     }
-    .system-selector {
+    .settings {
       display: flex;
-      gap: 0;
-      border: none;
-      padding: 0;
-      margin: 0 auto 1.5rem;
-      justify-content: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
     }
-    .system-option {
-      position: relative;
-      cursor: pointer;
-    }
-    .system-option input {
-      position: absolute;
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    .system-option span {
-      display: block;
-      padding: 0.5rem 1rem;
-      background: var(--control);
-      color: var(--text-muted);
-      transition: background 0.2s, color 0.2s;
-      font-size: clamp(0.9rem, 2vw, 1rem);
-    }
-    .system-option:first-child span {
-      border-radius: 8px 0 0 8px;
-    }
-    .system-option:last-child span {
-      border-radius: 0 8px 8px 0;
-    }
-    .system-option input:checked + span {
-      background: var(--control-checked);
-      color: var(--text);
-    }
-    .system-option input:focus-visible + span {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .controls {
-      position: relative;
+    .toggle {
+      display: flex;
     }
     .secret-toggle {
-      position: absolute;
-      right: 0;
-      top: clamp(-2.75rem, -5.5vw, -3.25rem);
+      margin-left: auto;
+    }
+    .settings label {
+      position: relative;
       cursor: pointer;
     }
-    .secret-toggle input {
+    .settings input {
       position: absolute;
       opacity: 0;
       width: 0;
       height: 0;
     }
-    .secret-toggle span {
+    .settings label > span {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
+      gap: 0.4rem;
+      min-width: 44px;
+      height: 44px;
+      padding: 0 0.75rem;
       background: var(--control);
       color: var(--text-muted);
       border-radius: 8px;
-      transition: background 0.2s;
-      font-size: 18px;
+      transition: background 0.2s, color 0.2s;
+      font-size: 0.9rem;
+    }
+    .toggle label:first-child > span {
+      border-radius: 8px 0 0 8px;
+    }
+    .toggle label:last-child > span {
+      border-radius: 0 8px 8px 0;
+    }
+    .settings input:checked + span {
+      background: var(--control-checked);
+      color: var(--text);
+    }
+    .settings input:focus-visible + span {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .settings .secret-toggle > span {
+      padding: 0;
+      font-size: 20px;
     }
     .secret-toggle span::before {
       content: '\1F435';
     }
-    .secret-toggle input:checked + span {
-      background: var(--control-checked);
-    }
     .secret-toggle input:checked + span::before {
       content: '\1F648';
     }
-    .secret-toggle input:focus-visible + span {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .orientation-toggle {
-      position: absolute;
-      left: 0;
-      top: clamp(-2.75rem, -5.5vw, -3.25rem);
-      display: flex;
-      gap: 0;
-      border: none;
-      padding: 0;
-      margin: 0;
-    }
-    .orientation-toggle label {
-      cursor: pointer;
-    }
-    .orientation-toggle input {
-      position: absolute;
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    .orientation-toggle label > span {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      background: var(--control);
-      color: var(--text-muted);
-      transition: background 0.2s, color 0.2s;
-      font-size: 18px;
-    }
-    .orientation-toggle label:first-child > span {
-      border-radius: 8px 0 0 8px;
-    }
-    .orientation-toggle label:last-child > span {
-      border-radius: 0 8px 8px 0;
-    }
-    .orientation-toggle input:checked + span {
-      background: var(--control-checked);
-      color: var(--text);
-    }
-    .orientation-toggle input:focus-visible + span {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
     .icon-vertical, .icon-horizontal {
-      display: inline-block;
-      width: 12px;
-      height: 18px;
+      width: 10px;
+      height: 16px;
       border: 2px solid currentColor;
       border-radius: 2px;
     }
     .icon-horizontal {
-      width: 18px;
-      height: 12px;
+      width: 16px;
+      height: 10px;
     }
     #numerals {
       display: grid;

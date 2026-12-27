@@ -1,28 +1,57 @@
 <h1><%= @system == 'basingstoke' ? 'Basingstoke Centesimals' : 'Cistercian Numerals' %></h1>
 
 <form id="numeral-form" hx-target="#numerals" hx-swap="morph:innerHTML transition:true">
-  <div class="system-selector" role="radiogroup" aria-label="Numeral system">
-    <label class="system-option">
-      <input type="radio" name="system" value="cistercian"
-        <%= @system == 'cistercian' ? 'checked' : '' %>
+  <div class="settings">
+    <div class="toggle" role="radiogroup" aria-label="Numeral system">
+      <label>
+        <input type="radio" name="system" value="cistercian"
+          <%= @system == 'cistercian' ? 'checked' : '' %>
+          hx-post="/numerals"
+          hx-params="not orientation"
+          hx-trigger="change"
+          hx-on:change="switchSystem('horizontal')">
+        <span>Cistercian</span>
+      </label>
+      <label>
+        <input type="radio" name="system" value="basingstoke"
+          <%= @system == 'basingstoke' ? 'checked' : '' %>
+          hx-post="/numerals"
+          hx-params="not orientation"
+          hx-trigger="change"
+          hx-on:change="switchSystem('vertical')">
+        <span>Basingstoke</span>
+      </label>
+    </div>
+    <div class="toggle" role="radiogroup" aria-label="Orientation">
+      <label>
+        <input type="radio" name="orientation" value="vertical"
+          <%= @orientation == 'vertical' ? 'checked' : '' %>
+          hx-post="/numerals"
+          hx-trigger="change"
+          hx-on:change="setOrientation('vertical')">
+        <span><i class="icon-vertical" aria-hidden="true"></i>Vertical</span>
+      </label>
+      <label>
+        <input type="radio" name="orientation" value="horizontal"
+          <%= @orientation == 'horizontal' ? 'checked' : '' %>
+          hx-post="/numerals"
+          hx-trigger="change"
+          hx-on:change="setOrientation('horizontal')">
+        <span><i class="icon-horizontal" aria-hidden="true"></i>Horizontal</span>
+      </label>
+    </div>
+    <label class="secret-toggle" title="Secret mode: hide the numbers">
+      <input type="checkbox" name="secret_mode" value="1"
+        aria-label="Secret mode: hide the numbers"
+        <%= @hidden ? 'checked' : '' %>
         hx-post="/numerals"
-        hx-params="not orientation"
         hx-trigger="change"
-        hx-on:change="switchSystem('horizontal')">
-      <span>Cistercian</span>
-    </label>
-    <label class="system-option">
-      <input type="radio" name="system" value="basingstoke"
-        <%= @system == 'basingstoke' ? 'checked' : '' %>
-        hx-post="/numerals"
-        hx-params="not orientation"
-        hx-trigger="change"
-        hx-on:change="switchSystem('vertical')">
-      <span>Basingstoke</span>
+        hx-on:change="toggleSecretMode()">
+      <span aria-hidden="true"></span>
     </label>
   </div>
 
-  <search class="controls">
+  <search>
     <div class="input-wrapper">
       <div id="input_backdrop" aria-hidden="true"><%= @initial_backdrop %></div>
       <input
@@ -50,35 +79,6 @@
       <span class="hint-cistercian">Up to four digits per numeral</span>
       <span class="hint-basingstoke">Up to two digits per numeral</span>
     </small>
-    <div class="orientation-toggle" role="radiogroup" aria-label="Orientation">
-      <label>
-        <input type="radio" name="orientation" value="vertical"
-          aria-label="Vertical"
-          <%= @orientation == 'vertical' ? 'checked' : '' %>
-          hx-post="/numerals"
-          hx-trigger="change"
-          hx-on:change="setOrientation('vertical')">
-        <span aria-hidden="true"><span class="icon-vertical"></span></span>
-      </label>
-      <label>
-        <input type="radio" name="orientation" value="horizontal"
-          aria-label="Horizontal"
-          <%= @orientation == 'horizontal' ? 'checked' : '' %>
-          hx-post="/numerals"
-          hx-trigger="change"
-          hx-on:change="setOrientation('horizontal')">
-        <span aria-hidden="true"><span class="icon-horizontal"></span></span>
-      </label>
-    </div>
-    <label class="secret-toggle">
-      <input type="checkbox" name="secret_mode" value="1"
-        aria-label="Secret mode"
-        <%= @hidden ? 'checked' : '' %>
-        hx-post="/numerals"
-        hx-trigger="change"
-        hx-on:change="toggleSecretMode()">
-      <span aria-hidden="true"></span>
-    </label>
   </search>
 </form>
 <script>
