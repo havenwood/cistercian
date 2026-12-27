@@ -22,8 +22,7 @@
       --rose: oklch(84.6% 0.09 2deg);
       --parchment: oklch(95.6% 0.014 85deg);
       --text: oklch(94.9% 0 0deg);
-      --text-muted: oklch(75% 0.025 284deg);
-      --serif: 'Iowan Old Style', Palatino, 'Palatino Linotype', 'URW Palladio L', serif;
+      --text-muted: oklch(73.8% 0 0deg);
       --radius: 0.5rem;
       --field-padding: clamp(0.75rem, 2vw, 1rem);
     }
@@ -41,7 +40,7 @@
 
     body {
       min-block-size: 100dvb;
-      max-inline-size: 840px;
+      max-inline-size: 900px;
       margin-inline: auto;
       margin-block: 0;
       padding: clamp(1rem, 4vw, 2rem);
@@ -57,7 +56,7 @@
     h1 {
       margin-block: 0.5em 0.75em;
       color: var(--parchment);
-      font-family: var(--serif);
+      font-family: 'Iowan Old Style', Palatino, 'Palatino Linotype', 'URW Palladio L', serif;
       font-size: clamp(1.6rem, 5vw, 2.5rem);
       font-weight: 500;
       line-height: 1.15;
@@ -268,21 +267,15 @@
     }
 
     #numerals {
-      --gap: clamp(1rem, 3vw, 1.5rem);
-
       display: grid;
-      grid-template-columns: repeat(auto-fit, min(11rem, (100% - var(--gap)) / 2));
-      gap: var(--gap);
-      justify-content: center;
-      margin-block-start: 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: clamp(1rem, 3vw, 1.5rem);
+      margin-block-start: clamp(1.5rem, 4vw, 2rem);
       view-transition-name: numerals;
 
-      &:has(.example) {
-        grid-template-columns: repeat(3, min(11rem, (100% - 2 * var(--gap)) / 3));
-      }
-
       &:has(figure:only-child) {
-        grid-template-columns: min(75%, 20rem);
+        grid-template-columns: min(65%, 260px);
+        justify-content: center;
       }
     }
 
@@ -304,20 +297,14 @@
       inline-size: 100%;
       block-size: auto;
       border-radius: var(--radius);
-      transition: rotate 0.6s ease-in-out, scale 0.6s ease-in-out, margin 0.6s ease-in-out, opacity 0.3s, filter 0.3s;
-
-      /* Pale strokes on a recessed card, to match the input's placeholder */
-      .example & {
-        filter: invert(1);
-        opacity: 0.45;
-      }
+      transition: rotate 0.6s ease-in-out, scale 0.6s ease-in-out, margin 0.6s ease-in-out;
     }
 
     figcaption {
       margin-block-start: 0.5rem;
       color: var(--text-muted);
-      font-family: var(--serif);
-      font-size: 1.25rem;
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-variant-numeric: tabular-nums;
     }
 
     @media (width <= 380px) {

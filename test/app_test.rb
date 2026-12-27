@@ -77,19 +77,10 @@ class AppTest < Minitest::Test
     assert_includes last_response.body, '<figure'
   end
 
-  def test_empty_input_shows_the_placeholder_as_examples
-    get '/'
-    assert_includes last_response.body, 'placeholder="42, 789, 9999"'
-    assert_equal 3, last_response.body.scan('class="example"').count
-
-    post '/numerals', input: '', system: 'basingstoke'
-    assert_equal 3, last_response.body.scan('class="example"').count
-    assert_includes last_response.body, '/svg/basingstoke/78.svg'
-  end
-
-  def test_typed_numbers_are_not_examples
-    post '/numerals', input: '42'
-    refute_includes last_response.body, 'class="example"'
+  def test_empty_input_returns_no_figures
+    post '/numerals', input: ''
+    assert last_response.ok?
+    refute_includes last_response.body, '<figure'
   end
 
   def test_non_digit_input_returns_no_figures

@@ -11,8 +11,8 @@ class App < Roda
   plugin :h
 
   SYSTEMS = {
-    'cistercian' => {range: 0..9999, renderer: CistercianSVG, examples: [42, 789, 9999]},
-    'basingstoke' => {range: 0..99, renderer: BasingstokeSVG, examples: [42, 78, 99]}
+    'cistercian' => {range: 0..9999, renderer: CistercianSVG},
+    'basingstoke' => {range: 0..99, renderer: BasingstokeSVG}
   }.freeze
 
   route do |r|
@@ -32,8 +32,14 @@ class App < Roda
       @hidden = r.params['hidden'] == '1'
       @title = @system == 'basingstoke' ? 'Basingstoke Centesimals' : 'Cistercian Numerals'
 
-      @initial_numerals = render_numerals(@initial_input, secret_mode: @hidden, system: @system)
-      @initial_backdrop = render_backdrop(@initial_input, secret_mode: @hidden, system: @system)
+      if @initial_input.empty?
+        @initial_numerals = ''
+        @initial_backdrop = ''
+      else
+        numbers = extract_numbers(@initial_input, system: @system)
+        @initial_numerals = render_numerals(numbers, secret_mode: @hidden, system: @system)
+        @initial_backdrop = render_backdrop(@initial_input, secret_mode: @hidden, system: @system)
+      end
       view 'index'
     end
 
@@ -47,9 +53,11 @@ class App < Roda
       system = r.params.fetch('system', 'cistercian')
       orientation = r.params.fetch('orientation') { default_orientation(system) }
 
+      numbers = extract_numbers(input, system:)
+
       response['HX-Replace-Url'] = build_url(input:, system:, orientation:, hidden: secret_mode)
 
-      numerals = render_numerals(input, secret_mode:, system:)
+      numerals = render_numerals(numbers, secret_mode:, system:)
       backdrop = render_backdrop(input, secret_mode:, system:)
 
       <<~HTML
@@ -110,17 +118,14 @@ class App < Roda
     leading_zeros + expanded
   end
 
-  def examples(system) = SYSTEMS.fetch(system, SYSTEMS['cistercian'])[:examples]
+  def render_numerals(numbers, secret_mode:, system:)
+    return '' if numbers.empty?
 
-  # With no input, show the placeholder's numbers as dimmed examples
-  def render_numerals(input, secret_mode:, system:)
-    numbers = input.empty? ? examples(system) : extract_numbers(input, system:)
-    css_class = ' class="example"' if input.empty?
     system_name = system == 'basingstoke' ? 'Basingstoke centesimal' : 'Cistercian numeral'
     numbers.map.with_index do |num, index|
       caption = secret_mode ? '' : "<figcaption>#{num}</figcaption>"
       <<~HTML
-        <figure id="fig-#{index}"#{css_class}>
+        <figure id="fig-#{index}">
           <img src="/svg/#{h(system)}/#{num}.svg" alt="#{system_name} for #{num}" width="100" height="120">
           #{caption}
         </figure>
